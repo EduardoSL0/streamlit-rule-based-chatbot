@@ -1,0 +1,97 @@
+import streamlit as st
+
+# codigo para teste : -m streamlit run main.py
+
+# ===============================
+# Configuração da página
+# ===============================
+st.set_page_config(
+    page_title="Chatbot Corporativo Simples",
+    page_icon="💬",
+    layout="centered"
+)
+
+st.title("💬 Chatbot Corporativo")
+st.caption("Projeto em Python + Streamlit (sem IA)")
+
+# ===============================
+# Estado da sessão
+# ===============================
+if "mensagens" not in st.session_state:
+    st.session_state.mensagens = []
+
+# ===============================
+# Base de respostas (SEM IA)
+# ===============================
+RESPOSTAS = {
+    "saudacao": {
+        "palavras": ["oi", "olá", "ola", "bom dia", "boa tarde", "boa noite"],
+        "resposta": "Olá! 👋 Como posso te ajudar hoje?"
+    },
+    "nome": {
+        "palavras": ["nome", "quem é você"],
+        "resposta": "Sou um chatbot simples feito em Python para uso corporativo."
+    },
+    "python": {
+        "palavras": ["python"],
+        "resposta": "Python é muito usado para automação, dados e sistemas internos 🚀"
+    },
+    "streamlit": {
+        "palavras": ["streamlit"],
+        "resposta": "Streamlit permite criar aplicações web rápidas com Python."
+    },
+    "banco_dados": {
+        "palavras": ["banco", "dados", "database"],
+        "resposta": "Posso ser integrado a bancos de dados para buscar informações internas."
+    },
+    "despedida": {
+        "palavras": ["tchau", "até mais", "sair"],
+        "resposta": "Até logo! 👋"
+    }
+}
+
+# ===============================
+# Função de resposta
+# ===============================
+def gerar_resposta(texto):
+    texto = texto.lower()
+
+    for item in RESPOSTAS.values():
+        for palavra in item["palavras"]:
+            if palavra in texto:
+                return item["resposta"]
+
+    return "Não encontrei essa informação ainda, mas posso aprender 😊"
+
+# ===============================
+# Mostrar histórico
+for msg in st.session_state.mensagens:
+    st.chat_message(msg["role"]).write(msg["content"])
+
+# ===============================
+# Entrada do usuário
+# ===============================
+mensagem_usuario = st.chat_input("Digite sua mensagem...")
+
+if mensagem_usuario:
+    # Usuário
+    st.chat_message("user").write(mensagem_usuario)
+    st.session_state.mensagens.append({
+        "role": "user",
+        "content": mensagem_usuario
+    })
+
+    # Bot
+    resposta = gerar_resposta(mensagem_usuario)
+    st.chat_message("assistant").write(resposta)
+    st.session_state.mensagens.append({
+        "role": "assistant",
+        "content": resposta
+    })
+
+# ===============================
+# Limpar conversa
+# ===============================
+if st.button("🧹 Limpar conversa"):
+    st.session_state.mensagens = []
+    st.rerun()
